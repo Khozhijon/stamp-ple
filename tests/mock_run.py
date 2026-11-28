@@ -50,6 +50,7 @@ def script(body):
         {"severity": "high", "what": "units missing", "evidence": "out/report.md", "fix": "add kN/m"}]})}
   # main agent
   n_feedback = sum(1 for m in msgs if m["role"] == "user" and "harness checked your deliverables" in str(m.get("content")))
+  n_persist = sum(1 for m in msgs if m["role"] == "user" and "Do not stop yet" in str(m.get("content")))
   n_review = sum(1 for m in msgs if m["role"] == "user" and "checking engineer reviewed" in str(m.get("content")))
   if last["role"] == "user" and "Checklist the harness extracted" in (last_text or ""):
     calls_seen.append("main:first")
@@ -141,7 +142,7 @@ class FakeSession:
 
 async def main():
   os.environ.update({"MODEL_NAME": "mock-model", "OPENAI_API_KEY": "x",
-                     "OPENAI_BASE_URL": "http://unused.invalid/v1", "STAMP_REVIEW_MIN_LEFT_MIN": "1"})
+                     "OPENAI_BASE_URL": "http://unused.invalid/v1", "STAMP_REVIEW_MIN_LEFT_MIN": "1", "STAMP_PERSIST_ROUNDS": "1"})
   sys.path.insert(0, ROOT)
   import serve  # pylint: disable=import-outside-toplevel
   serve.client.chat.completions = FakeCompletions()
@@ -159,6 +160,8 @@ async def main():
       "reviewer had read-only tools": "review:bash,read_file" in calls_seen,
       "review defect sent back": "main:fix-review" in calls_seen,
       "run ended with a summary": bool(text),
+      "persistence round sent once": any("persist: round 1" in l for l in stamp_logs)
+                                     and not any("persist: round 2" in l for l in stamp_logs),
       "deliverable fixed": "kN/m" in report,
   }
   import stamp  # pylint: disable=import-outside-toplevel

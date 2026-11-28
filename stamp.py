@@ -59,6 +59,12 @@ REVIEW = flag("STAMP_REVIEW")
 REVIEW_ROUNDS = int(os.environ.get("STAMP_REVIEW_ROUNDS", "1"))
 GATE_ROUNDS = int(os.environ.get("STAMP_GATE_ROUNDS", "2"))
 REVIEW_TURNS = int(os.environ.get("STAMP_REVIEW_TURNS", "30"))
+# persistence: while more than PERSIST_LEFT of the task's time remains, a
+# "done" is answered with a requirement-by-requirement audit (at most
+# PERSIST_ROUNDS times)
+PERSIST = flag("STAMP_PERSIST")
+PERSIST_ROUNDS = int(os.environ.get("STAMP_PERSIST_ROUNDS", "2"))
+PERSIST_LEFT = float(os.environ.get("STAMP_PERSIST_LEFT", "0.5"))
 # the review runs only with at least this many minutes left; it may use up to
 # REVIEW_SHARE of the time left (and at most REVIEW_MAX_MIN minutes)
 REVIEW_MIN_LEFT_MIN = float(os.environ.get("STAMP_REVIEW_MIN_LEFT_MIN", "20"))
@@ -98,10 +104,24 @@ Check, in this order:
 project files, with your own calculation; compare with what the deliverable states (units, factors, code clauses).
 3. Every other explicit requirement in the task is answered.
 
+Open the deliverables yourself (unzip -l, python3 with openpyxl, pdftotext, head): check every required file, \
+sheet, column name, layer and section by name, exactly as the task spells them.
+
 You have at most {turns} tool calls. Then answer with JSON only:
-{{"verdict": "pass" or "fix", "defects": [{{"severity": "high" or "medium" or "low", "what": "<the problem>", \
-"evidence": "<file, value or line that shows it>", "fix": "<what to change>"}}]}}
-High = wrong number, broken constraint, missing or unreadable deliverable. Report only defects you verified."""
+{{"verdict": "pass" or "fix", "checked": [{{"item": "<requirement>", "status": "verified" or "failed" or \
+"unchecked", "evidence": "<what you saw>"}}], "defects": [{{"severity": "high" or "medium" or "low", "what": \
+"<the problem>", "evidence": "<file, value or line that shows it>", "fix": "<what to change>"}}]}}
+High = wrong number, broken constraint, missing or unreadable deliverable, wrong file/sheet/column/section name. \
+Answer "pass" only if every hard constraint and every required file, sheet and column is "verified" with evidence; \
+anything you could not verify is a defect. Report only defects you saw evidence for."""
+
+PERSIST_PROMPT = """You still have about {minutes} minutes, {share}% of this task's time. Do not stop yet: a \
+licensed reviewer will check every item. Audit your work against the task now:
+1. List every deliverable, hard constraint and requirement from the task (use the checklist above) and, for each, \
+show evidence from the files (open them with tools now) that it is met, or say it is not.
+2. Fix every item that is missing, wrong or unverified, starting with hard constraints and exact file, sheet, \
+column and section names. Re-derive the numbers that drive the design a second, independent way.
+3. Re-check the deliverables, then give your final summary."""
 
 GATE_SCRIPT = r'''
 import json, os, sys, zipfile
@@ -243,10 +263,14 @@ class Stamp:
     self.paths: list[str] = []
     self.gate_rounds = 0
     self.review_rounds = 0
+    self.persist_rounds = 0
+    self.total_sec = agent.session.time_left()
     self.stats: dict[str, Any] = {
         "contract": CONTRACT,
         "gate": GATE,
         "review": REVIEW,
+        "persist": PERSIST,
+        "persist_rounds": 0,
         "gate_failures": [],
         "review_defects": [],
     }
@@ -368,10 +392,27 @@ class Stamp:
         "re-run your checks, then give your final summary."
     )
 
+  def persist(self) -> str | None:
+    """Sends the agent back to audit its work while much time remains."""
+    if not PERSIST or self.persist_rounds >= PERSIST_ROUNDS or not self.total_sec:
+      return None
+    left = self.agent.session.time_left()
+    if left is None or left < PERSIST_LEFT * self.total_sec:
+      return None
+    self.persist_rounds += 1
+    self.stats["persist_rounds"] = self.persist_rounds
+    return PERSIST_PROMPT.format(
+        minutes=int(left // 60), share=int(100 * left / self.total_sec)
+    )
+
   async def on_done(self, summary: str) -> str | None:
     """Called when the agent stops; returns a message that sends it back."""
     feedback = await self.gate()
     if feedback:
+      return feedback
+    feedback = self.persist()
+    if feedback:
+      await self.log(f"persist: round {self.persist_rounds}")
       return feedback
     feedback = await self.review(summary)
     if feedback:
