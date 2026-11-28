@@ -234,6 +234,36 @@ def grounded_paths(contract: dict[str, Any], instruction: str, workdir: str) -> 
   return out
 
 
+ANCHOR_RE = re.compile(r"[Ww]orking (?:in|directory(?: is)?:?) `(/[^`\s]+)`")
+
+
+async def anchor(agent: "Agent") -> str | None:
+  """Points the agent at the project folder the task text names.
+
+  The evaluator's exec runs in `session.workdir` (often a parent folder like
+  /filesystem), while the task says "You are working in `/filesystem/<task>`".
+  Weak models then write `output/...` relative to the wrong folder and the
+  grader sees nothing. When the named folder exists, it becomes the workdir
+  for relative paths, the system prompt, the gate, and every bash call.
+  """
+  if not flag("STAMP_ANCHOR"):
+    return None
+  m = ANCHOR_RE.search(agent.session.instruction or "")
+  if not m:
+    return None
+  folder = m.group(1).rstrip("/")
+  if folder == agent.session.workdir.rstrip("/"):
+    return None
+  try:
+    r = await agent.session.exec(f"test -d {shlex.quote(folder)} && echo OK", 30)
+  except Exception:  # pylint: disable=broad-except
+    return None
+  if "OK" not in (r.get("output") or ""):
+    return None
+  agent.session.workdir = folder
+  return folder
+
+
 def checklist_text(contract: dict[str, Any]) -> str:
   """Renders the contract as a short checklist message."""
   lines = ["Checklist the harness extracted from the task (keep it in view; tick it off before you finish):"]

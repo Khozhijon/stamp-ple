@@ -171,6 +171,31 @@ async def main():
     st = stamp.Stamp(type("A", (), {"session": sess})())
     st.paths = [os.path.join(wd2, "hello.txt")]
     checks["gate passes a short valid .txt (regression)"] = (await st.gate()) is None
+  # anchor: the evaluator's exec runs in a parent folder, the task names a subfolder
+  with tempfile.TemporaryDirectory() as parent:
+    proj = os.path.join(parent, "proj_task")
+    os.makedirs(proj)
+    sess = FakeSession(parent)
+    fixed = parent
+    async def exec_in_parent(command, timeout_sec=120, _s=sess):
+      proc = await asyncio.create_subprocess_exec(
+          "bash", "-c", command, cwd=fixed,
+          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+      out, _ = await proc.communicate()
+      return {"exit_code": proc.returncode, "output": out.decode(), "timed_out": False}
+    sess.exec = exec_in_parent
+    sess.instruction = f"You are working in `{proj}`. Write `output/a.txt`."
+    agent = serve.Agent(sess)
+    agent.finish_margin = 0
+    agent.anchor_dir = await stamp.anchor(agent)
+    await agent.bash("mkdir -p output && echo hi > output/a.txt")
+    checks["anchor: relative output lands in the named project folder"] = (
+        agent.anchor_dir == proj and sess.workdir == proj
+        and os.path.exists(os.path.join(proj, "output/a.txt"))
+        and not os.path.exists(os.path.join(parent, "output")))
+    sess.instruction = f"You are working in `{parent}/missing_dir`."
+    sess.workdir = parent
+    checks["anchor: a folder that does not exist is ignored"] = (await stamp.anchor(serve.Agent(sess))) is None
   for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
   sys.exit(0 if all(checks.values()) else 1)

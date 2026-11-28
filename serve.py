@@ -33,6 +33,7 @@ import json
 import os
 import posixpath
 import re
+import shlex
 import sys
 import types
 from typing import Any
@@ -841,6 +842,9 @@ class Agent:
         if left is None
         else min(FINISH_MARGIN_SEC, max(left, 0) / 4)
     )
+    self.anchor_dir = await stamp.anchor(self)
+    if self.anchor_dir:
+      print(f"stamp: anchor: working in {self.anchor_dir}", file=sys.stderr)
     self.messages = [
         {
             "role": "system",
@@ -1674,6 +1678,10 @@ class Agent:
     left = self.session.time_left()
     if left is not None:
       cap = min(cap, max(1, int(left - self.finish_margin)))
+    if getattr(self, "anchor_dir", None):
+      # every exec is a fresh shell in the evaluator's folder: start each one
+      # in the project folder the task names (see stamp.anchor)
+      command = f"cd {shlex.quote(self.anchor_dir)} && {command}"
     result = await self.session.exec(
         command, taskbridge.positive_int(timeout_sec, 120, cap)
     )
