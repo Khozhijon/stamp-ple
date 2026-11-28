@@ -161,6 +161,13 @@ async def main():
       "run ended with a summary": bool(text),
       "deliverable fixed": "kN/m" in report,
   }
+  import stamp  # pylint: disable=import-outside-toplevel
+  with tempfile.TemporaryDirectory() as wd2:
+    open(os.path.join(wd2, "hello.txt"), "w").write("HELLO")
+    sess = FakeSession(wd2)
+    st = stamp.Stamp(type("A", (), {"session": sess})())
+    st.paths = [os.path.join(wd2, "hello.txt")]
+    checks["gate passes a short valid .txt (regression)"] = (await st.gate()) is None
   for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
   sys.exit(0 if all(checks.values()) else 1)

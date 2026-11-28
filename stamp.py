@@ -161,8 +161,6 @@ for p in json.loads(sys.argv[1]):
             import csv
             rows = list(csv.reader(open(p, newline="")))
             if len(rows) < 2: raise ValueError("csv has fewer than 2 rows")
-        elif ext in (".md", ".txt"):
-            if len(open(p, errors="replace").read().strip()) < 40: raise ValueError("almost no text")
         r["ok"] = "%d bytes" % n
     except Exception as e:
         r["problem"] = "%s: %s" % (type(e).__name__, str(e)[:200])

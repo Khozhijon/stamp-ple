@@ -2,7 +2,7 @@
 name: stamp
 # DEV RUNS use a free Google AI Studio model (allowed for local runs and artifacts, see Kaggle discussion 757726).
 # Before the final commit, switch to the Stage 2 target: google-cloud/gemini-4-neon
-model_api: gemini/gemma-4-26b-a4b-it
+model_api: gemini/gemini-3.5-flash-lite
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
@@ -10,7 +10,7 @@ serve: /opt/harness/venv/bin/python {src}/serve.py
 # Gemini 4 models have a 1M-token window: compact well before it so each turn stays cheap.
 # STAMP_* switch the three review layers (see stamp.py); all on by default.
 env:
-  COMPACT_AT_TOKENS: "120000"
+  COMPACT_AT_TOKENS: "200000"
   STAMP_CONTRACT: "1"
   STAMP_GATE: "1"
   STAMP_REVIEW: "1"

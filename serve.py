@@ -331,7 +331,7 @@ def unique_name(name: str, taken: Any) -> str:
 
 
 def visible(text: str) -> str:
-  """Strips `<think>...</think>` reasoning blocks from `text`.
+  """Strips `<think>`/`<thought>` reasoning blocks from `text`.
 
   Args:
     text: Assistant response content string.
@@ -339,7 +339,10 @@ def visible(text: str) -> str:
   Returns:
     The trimmed response text with inline `<think>` blocks removed.
   """
-  return re.sub(r"<think>.*?(</think>|$)", "", text or "", flags=re.S).strip()
+  # Gemma models write <thought>...</thought> into the content instead
+  return re.sub(
+      r"<(think|thought)>.*?(</\1>|$)", "", text or "", flags=re.S
+  ).strip()
 
 
 def extra_fields(part: Any, known: set[str]) -> dict[str, Any]:
