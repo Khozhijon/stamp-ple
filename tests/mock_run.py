@@ -196,6 +196,21 @@ async def main():
     sess.instruction = f"You are working in `{parent}/missing_dir`."
     sess.workdir = parent
     checks["anchor: a folder that does not exist is ignored"] = (await stamp.anchor(serve.Agent(sess))) is None
+  # contract: a model that never returns JSON -> one retry, then the task's own output paths
+  with tempfile.TemporaryDirectory() as wd3:
+    sess = FakeSession(wd3)
+    sess.instruction = "Write `output/submission.zip` and read `specs/a.docx`."
+    replies = []
+    class NoJson:
+      session, messages = sess, [{"role": "system", "content": "s"}, {"role": "user", "content": sess.instruction}]
+      async def side_call(self, messages, max_turn_share=0.05):
+        replies.append(1)
+        return "Sure, here is my plan."
+    a = NoJson()
+    st = stamp.Stamp(a)
+    await st.make_contract()
+    checks["contract: retries once, then falls back to the task's output paths"] = (
+        len(replies) == 2 and st.paths == [os.path.join(wd3, "output/submission.zip")])
   for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
   sys.exit(0 if all(checks.values()) else 1)

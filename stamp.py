@@ -317,15 +317,29 @@ class Stamp:
     agent = self.agent
     instruction = agent.session.instruction
     messages = agent.messages[:2] + [{"role": "user", "content": CONTRACT_PROMPT}]
-    try:
-      reply = await agent.side_call(messages, max_turn_share=0.05)
-    except Exception as exc:  # pylint: disable=broad-except
-      await self.log(f"contract failed: {str(exc)[:200]}")
-      return
-    contract = parse_json(reply) or {}
+    contract: dict[str, Any] = {}
+    for attempt in range(2):
+      try:
+        reply = await agent.side_call(messages, max_turn_share=0.05)
+      except Exception as exc:  # pylint: disable=broad-except
+        await self.log(f"contract failed: {str(exc)[:200]}")
+        reply = ""
+      contract = parse_json(reply) or {}
+      if contract:
+        break
+      await self.log(f"contract: no JSON in reply {attempt + 1}: {(reply or '')[:160]!r}")
+      messages = messages + [
+          {"role": "assistant", "content": reply or "(empty)"},
+          {"role": "user", "content": "Reply with ONLY the JSON object described above: no prose, no code fence."},
+      ]
     if not contract:
-      await self.log("contract: no JSON in the reply")
-      return
+      # fall back to the output paths the task text itself names, so the gate
+      # still checks that the deliverables exist
+      found = re.findall(r"`([^`\s]*(?:output|submission)[^`\s]*\.[A-Za-z0-9]{2,5})`", instruction)
+      contract = {"deliverables": [{"path": p} for p in dict.fromkeys(found)]}
+      await self.log(f"contract: fallback to {len(found)} output path(s) named in the task")
+      if not found:
+        return
     self.contract = contract
     self.paths = grounded_paths(contract, instruction, agent.session.workdir)
     self.stats["deliverables"] = self.paths
