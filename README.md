@@ -6,9 +6,11 @@ Stamp is the Google [`custom-openai`](https://github.com/google-research/ple/tre
 
 | Layer | Switch | What it does |
 |---|---|---|
+| Project anchor | `STAMP_ANCHOR` | The evaluator runs commands in a parent folder (`/filesystem`) while the task says "You are working in `/filesystem/<project>`". Stamp checks that folder exists and starts every bash call there and resolves relative paths against it, so `output/...` lands where the grader reads it. |
 | Engineering rules | `STAMP_PROMPT` | Adds practice rules to the system prompt: hard constraints first, read the source documents, scripted calculations with units, cite clauses, exact output format. |
-| Contract | `STAMP_CONTRACT` | Before work, one call turns the task text into a checklist (deliverables, hard constraints, requirements, inputs) pinned in the conversation. Paths the task text does not name are dropped. |
+| Contract | `STAMP_CONTRACT` | Before work, one call turns the task text into a checklist (deliverables, hard constraints, requirements, inputs) pinned in the conversation. Paths the task text does not name are dropped. If the model returns no JSON twice, the output paths the task text names are used. |
 | Gate | `STAMP_GATE` | When the agent says it is done, a script in the task container checks that every deliverable exists, is not empty and opens in its format (zip, xlsx, docx, json, py, pdf, ifc, csv, md). Problems go back to the agent (up to 2 rounds). |
+| Persistence audit | `STAMP_PERSIST` | If the agent says "done" with more than half its time left, it must audit every checklist item with evidence (a command output or a file line) and fix what fails, up to 2 rounds. Weak models otherwise stop after minutes of a 6-hour budget. |
 | Cold review | `STAMP_REVIEW` | A fresh conversation with read-only tools and no memory of the work re-derives the key numbers and checks each requirement. High and medium defects go back to the agent for one more pass. It runs only if at least 20 minutes are left, and uses at most a quarter of the time left (45 min cap). |
 
 Nothing reads task names, graders or reference files; every check works from the task text and the files the agent wrote.
