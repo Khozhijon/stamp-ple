@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-01T10:42:02Z",
+  "harness": {
+    "name": "stamp",
+    "model_api": "gemini/gemini-3.5-flash-lite",
+    "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+    "files": {
+      ".gitignore": "100644 d2d653d39e3576000e4eac4ae3877e8731c3c333",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "README.md": "100644 09fcb25339d4d44d5b73fd4212cad0be41d28dbc",
+      "docs/cover.png": "100644 7e0f48324d64bd9a7f3607f19093e38b9993ff21",
+      "docs/fig1-architecture.png": "100644 96a58339ecfe6b4eb61d7b7d380c53df68f7f8ac",
+      "docs/fig2-score-vs-cost.png": "100644 ca9feb75eec6afe7a0af9dd0444d9066bfa70ced",
+      "docs/fig3-failures.png": "100644 eaed222a732d5630e906cf8be43c1c0e9947ab0f",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "serve.py": "100644 7d9795452404851e936ff0e78183cb8514a3fabb",
+      "stamp.py": "100644 311a0e23a8d675ab5fb92bc4b5300e9f97793ae7",
+      "submission.yaml": "100644 cc9122ce934a49be4aa5578d0c80821b6e27af50",
+      "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
+      "tests/mock_run.py": "100644 6de6d090d2be3315fda8db04a9640b1c2da592f7"
+    },
+    "commit": "c32ac2c7dbb19bdcd6731a1091d3384f466807b1",
+    "dirty": false
+  },
+  "tasks": {
+    "data-hall-mep-routing": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1201-0310",
+      "trial": "data-hall-mep-routing__wwGiMBg",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py": "ae2ee7e487cfc2c8f99903353eacc3b0d7462832"
+      },
+      "final_message": "d9a5e8cc1feb4557a81cbb735c93c25d7cc584d9",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-mep-routing-offset": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1201-0325",
+      "trial": "data-hall-mep-routing-offset__t3QteVt",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "app/files/dc_model__hall_seed005_d100__mep_routing/output/solution.py": "27d8523595ad257e2a92271f990bc295fb6bee96"
+      },
+      "final_message": "e3868779fb1d568098afb54bb951757402db0d36",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1201-0349",
+      "trial": "eor-review-corrections__mKiaFKQ",
+      "ended": "ok",
+      "reward": 0.111373,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "f00e85a55b451be8e3df033559302db97e82b0bf"
+      },
+      "final_message": "e62e9c6e657778c9c0857ad5345ca9df90eb5369",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1201-0429",
+      "trial": "foundation-strategy__p6kqb8g",
+      "ended": "ok",
+      "reward": 0.16875,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "d6083dfd86f07a1197ce8d1db40c6383aeb50709"
+      },
+      "final_message": "eb0836cb1b5c6a9ee890aacceb7ad131f96e6f6d",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "final-gemini-3.5-flash-lite-1201-0520",
+      "trial": "data-center-site-model__aaSfXpj",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.0,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}

@@ -2,7 +2,7 @@
 name: stamp
 # DEV RUNS use a free Google AI Studio model (allowed for local runs and artifacts, see Kaggle discussion 757726).
 # Before the final commit, switch to the Stage 2 target: google-cloud/gemini-4-neon
-model_api: gemini/gemini-3.5-flash-lite
+model_api: google-cloud/gemini-4-neon
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
