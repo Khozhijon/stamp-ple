@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-01T10:42:02Z",
+  "created": "2026-12-03T03:23:52Z",
   "harness": {
     "name": "stamp",
     "model_api": "gemini/gemini-3.5-flash-lite",
@@ -21,8 +21,8 @@
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40",
       "tests/mock_run.py": "100644 6de6d090d2be3315fda8db04a9640b1c2da592f7"
     },
-    "commit": "c32ac2c7dbb19bdcd6731a1091d3384f466807b1",
-    "dirty": false
+    "commit": "faacd25abcbca36e665adb3a1e017c42c9225d2c",
+    "dirty": true
   },
   "tasks": {
     "data-hall-mep-routing": {
@@ -82,14 +82,58 @@
       "skipped": []
     },
     "data-center-site-model": {
-      "run": "final-gemini-3.5-flash-lite-1201-0520",
-      "trial": "data-center-site-model__aaSfXpj",
-      "ended": "harness: NonZeroAgentExitCodeError",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1202-1233",
+      "trial": "data-center-site-model__LsaZwnD",
+      "ended": "ok",
       "reward": 0.0,
       "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "app/files/frontier__DCBim__p6_002/submission/model.ifc": "70b1693ed2f2350e3558cb8f552c7f0b4b3daa4e"
+      },
+      "final_message": "40099c14c66b068fc110589c0712502a05658c0b",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "run": "final-gemini-3.5-flash-lite-1202-1400",
+      "trial": "frame-extension-method__xScNR4v",
+      "ended": "ok",
+      "reward": 0.228,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "5bec6f923bf4e9a72f68c47cd2536ebb4608ac0d"
+      },
+      "final_message": "2e3455f3f41a8e27ec7b96cb374529c267f47f1a",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "final-gemini-3.5-flash-lite-1202-1410",
+      "trial": "mv-conveyance-study__PPrJG7N",
+      "ended": "ok",
+      "reward": 0.079424,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "7add2422b452f4c0aa50bc0b9d409d2a47811ed8"
+      },
+      "final_message": "90b29c8e5ee629bb26e474280044d3b3a13dacdc",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "run": "final-gemini-3.5-flash-lite-1202-2111",
+      "trial": "data-hall-device-takeoff__V9sVExT",
+      "ended": "ok",
+      "reward": 0.086957,
+      "tree": "3e66cba03f072e170b8018e1b1c37567ecd03f4847ed1f05fba04b6143733dd3",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "1b494038a0efe38f835f73a9f607ea299e2f163b"
+      },
+      "final_message": "c41ef778c854ae7d05529cdb50ee0cbb6167544f",
       "deleted": [],
       "skipped": []
     }
