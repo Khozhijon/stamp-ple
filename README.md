@@ -15,6 +15,21 @@ Stamp is the Google [`custom-openai`](https://github.com/google-research/ple/tre
 
 Nothing reads task names, graders or reference files; every check works from the task text and the files the agent wrote.
 
+## Measured so far
+
+Free Gemini Flash-Lite models, one run per task and arm, so read these as indications.
+
+| Comparison | Mean score |
+|---|---|
+| Stamp vs the bare reference harness, 6 paired tasks, 3.5-flash-lite | 0.096 vs 0.069 (1.6x the cost) |
+| Stamp on 3.5-flash-lite vs 3.1-flash-lite, 15 paired tasks | 0.095 vs 0.027 |
+
+Known limits of this commit, found in the run logs and kept here because `artifacts/` were made by this code:
+
+- The gate can ask for files that belong inside `submission.zip` as loose files beside it. 63 of its 64 missing-file findings over 32 runs were of this kind.
+- The cold review runs on the same model as the agent and is not an independent check.
+- The gate checks that files open, not that the numbers in them agree.
+
 ## Files
 
 | File | Purpose |
@@ -26,7 +41,7 @@ Nothing reads task names, graders or reference files; every check works from the
 
 ## Model
 
-`submission.yaml` declares `google-cloud/gemini-4-neon`, the top model on the public PLE leaderboard. For local dev runs, the same code runs on any OpenAI-compatible endpoint (`gemini/<model>` with a free Google AI Studio key, or `openai-compatible/<model>`). See the writeup for which model and judge generated `artifacts/`.
+`submission.yaml` declares `google-cloud/gemini-4-neon`, the top model on the public PLE leaderboard. For local dev runs, the same code runs on any OpenAI-compatible endpoint (`gemini/<model>` with a free Google AI Studio key, or `openai-compatible/<model>`). `artifacts/` were generated with `gemini/gemini-3.5-flash-lite` as both agent and judge; rubric scores from that judge should not be trusted.
 
 ## Test
 
@@ -34,3 +49,5 @@ Nothing reads task names, graders or reference files; every check works from the
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python tests/mock_run.py
 ```
+
+To run dev tasks, clone [google-research/ple](https://github.com/google-research/ple) and point its `eval/run.py` at this folder, as its README describes.
