@@ -40,6 +40,9 @@ Known limits of this commit, found in the run logs and kept here because `artifa
 | `serve.py` | The reference agent loop (tools, MCP, streaming, compaction, deadlines), plus the Stamp hooks and the reviewer's side loop. |
 | `stamp.py` | Contract, gate and cold review. |
 | `taskbridge.py` | Google's serve-protocol implementation, unchanged. |
+| `artifacts/` | Outputs of the dev-set runs behind the numbers (17 of 29 tasks). |
+| `docs/` | Figures, per-run figures for Gemini 3 Flash, one example package. |
+| `submission.yaml` | Entry declaration (`model_api`). |
 | `tests/mock_run.py` | Offline end-to-end test of the Stamp control flow, with a scripted model and a local folder (no Docker, no key). |
 
 ## Model
@@ -52,5 +55,7 @@ Known limits of this commit, found in the run logs and kept here because `artifa
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python tests/mock_run.py
 ```
+
+All switches default to on; each is turned off with `0` (`STAMP_ANCHOR`, `STAMP_PROMPT`, `STAMP_CONTRACT`, `STAMP_GATE`, `STAMP_PERSIST`, `STAMP_REVIEW`). Setting all six to `0` gives the bare reference harness. `tests/mock_run.py` needs no Docker and no key; it prints one `PASS` or `FAIL` line per check and exits 0 when all pass.
 
 To run dev tasks, clone [google-research/ple](https://github.com/google-research/ple) and point its `eval/run.py` at this folder, as its README describes.
