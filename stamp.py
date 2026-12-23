@@ -14,8 +14,10 @@
 """Stamp: the engineering-review layer on top of the custom-openai agent loop.
 
 A licensed engineer does not stamp a package because the drafter says it is
-done. Stamp adds the three checks a reviewing engineer would make, each one
-switchable by an environment variable so its effect can be measured:
+done. Stamp adds six layers (rules, anchor, contract, gate, persistence audit,
+cold review), each one switchable by an environment variable so its effect can
+be measured. The first two cost no model call; the gate is a script. The layers
+below are the checks a reviewing engineer would make:
 
 1. Contract (STAMP_CONTRACT): before work starts, the model turns the task
    text into a checklist of deliverables (path, format) and requirements
@@ -23,8 +25,8 @@ switchable by an environment variable so its effect can be measured:
 2. Gate (STAMP_GATE): when the agent says it is done, a deterministic script
    in the task container checks that every deliverable exists, is non-empty
    and opens in its format (zip, xlsx, docx, json, py, pdf, ifc, csv).
-3. Cold review (STAMP_REVIEW): a fresh conversation with read-only tools and
-   no memory of the work re-derives the most consequential numbers and checks
+3. Cold review (STAMP_REVIEW): a fresh conversation with bash and file reading
+   (told not to write; the prompt, not the code, enforces that) and no memory of the work re-derives the most consequential numbers and checks
    each requirement. Its defects go back to the agent for one more pass.
 
 Nothing here looks at a task's name or grader; every check works from the
@@ -192,24 +194,45 @@ print(json.dumps(res))
 def parse_json(text: str) -> dict[str, Any] | None:
   """Returns the first JSON object in `text` (fenced or bare), else None."""
   text = re.sub(r"```(?:json)?", "", text or "")
+  decoder = json.JSONDecoder()
   start = text.find("{")
   while start != -1:
-    depth = 0
-    for i in range(start, len(text)):
-      if text[i] == "{":
-        depth += 1
-      elif text[i] == "}":
-        depth -= 1
-        if depth == 0:
-          try:
-            value = json.loads(text[start : i + 1])
-            if isinstance(value, dict):
-              return value
-          except json.JSONDecodeError:
-            break
-          break
+    try:
+      value, _ = decoder.raw_decode(text, start)
+      if isinstance(value, dict):
+        return value
+    except json.JSONDecodeError:
+      pass
     start = text.find("{", start + 1)
   return None
+
+
+def normalize_contract(contract: Any) -> dict[str, Any]:
+  """Coerces a model-written contract to the shape the checks expect.
+
+  Well-formed contracts pass through unchanged. A bare path string becomes a
+  deliverable, anything unusable is dropped, so a malformed reply from a weak
+  model can no longer raise inside the harness.
+  """
+  if not isinstance(contract, dict):
+    return {}
+  out = dict(contract)
+  items = out.get("deliverables")
+  if isinstance(items, (str, dict)):
+    items = [items]
+  fixed = []
+  for item in items if isinstance(items, list) else []:
+    if isinstance(item, str):
+      item = {"path": item}
+    if isinstance(item, dict):
+      fixed.append(item)
+  out["deliverables"] = fixed
+  for key in ("hard_constraints", "requirements", "inputs_to_read"):
+    value = out.get(key)
+    if isinstance(value, str):
+      value = [value]
+    out[key] = value if isinstance(value, list) else []
+  return out
 
 
 def grounded_paths(contract: dict[str, Any], instruction: str, workdir: str) -> list[str]:
@@ -324,7 +347,8 @@ class Stamp:
       except Exception as exc:  # pylint: disable=broad-except
         await self.log(f"contract failed: {str(exc)[:200]}")
         reply = ""
-      contract = parse_json(reply) or {}
+      raw = parse_json(reply)
+      contract = normalize_contract(raw) if raw else {}
       if contract:
         break
       await self.log(f"contract: no JSON in reply {attempt + 1}: {(reply or '')[:160]!r}")

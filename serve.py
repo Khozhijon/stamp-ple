@@ -1,5 +1,9 @@
 # Copyright 2026 Google LLC
 #
+# Modified by Khozhijon, 2026 (Apache-2.0 section 4(b)): Stamp hooks added to the
+# agent loop (anchor, contract, gate, persistence audit, side_call/side_loop for the
+# cold review, engineering rules appended to the system prompt). See stamp.py.
+#
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -963,7 +967,7 @@ class Agent:
       budget_sec: float | None,
       max_calls: int,
   ) -> str:
-    """Runs a separate read-only tool loop (the cold reviewer).
+    """Runs a separate tool loop (the cold reviewer: bash and read_file only, told not to write).
 
     Args:
       messages: The reviewer's own system and user messages.

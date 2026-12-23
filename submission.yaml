@@ -1,14 +1,14 @@
 # Stamp: an engineering-review harness for PLE (built on the custom-openai reference harness).
 name: stamp
-# DEV RUNS use a free Google AI Studio model (allowed for local runs and artifacts, see Kaggle discussion 757726).
-# Before the final commit, switch to the Stage 2 target: google-cloud/gemini-4-neon
+# Stage 2 target. Dev runs and artifacts/ used other Gemini models (allowed for local runs and artifacts,
+# see Kaggle discussion 757726); only this line was switched afterwards.
 model_api: google-cloud/gemini-4-neon
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 # Gemini 4 models have a 1M-token window: compact well before it so each turn stays cheap.
-# STAMP_* switch the three review layers (see stamp.py); all on by default.
+# STAMP_* switch the six Stamp layers (see stamp.py); all on by default, "0" turns one off.
 env:
   COMPACT_AT_TOKENS: "200000"
   STAMP_CONTRACT: "1"

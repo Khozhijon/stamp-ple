@@ -4,7 +4,7 @@ Runs serve.Agent in-process with a scripted model (fake streamed chat
 completions) and a fake session that runs exec/read/write in a temp folder.
 It checks that: the contract is extracted (and a path the task never names is
 dropped), the gate catches an empty deliverable, the cold reviewer runs with
-read-only tools, its defect goes back to the agent, and the run ends.
+bash and read_file only, its defect goes back to the agent, and the run ends.
 
 Run: .venv/bin/python tests/mock_run.py
 """
@@ -157,7 +157,7 @@ async def main():
   checks = {
       "contract extracted, hallucinated path dropped": any("1 deliverable path" in l for l in stamp_logs),
       "gate caught the empty file": any("1 problem" in l for l in stamp_logs),
-      "reviewer had read-only tools": "review:bash,read_file" in calls_seen,
+      "reviewer had only bash and read_file": "review:bash,read_file" in calls_seen,
       "review defect sent back": "main:fix-review" in calls_seen,
       "run ended with a summary": bool(text),
       "persistence round sent once": any("persist: round 1" in l for l in stamp_logs)
@@ -211,6 +211,24 @@ async def main():
     await st.make_contract()
     checks["contract: retries once, then falls back to the task's output paths"] = (
         len(replies) == 2 and st.paths == [os.path.join(wd3, "output/submission.zip")])
+  # a malformed contract (bare path strings, braces inside strings) must not crash the run
+  with tempfile.TemporaryDirectory() as wd4:
+    sess = FakeSession(wd4)
+    sess.instruction = "Write `output/submission.zip`."
+    class BarePaths:
+      session, messages = sess, [{"role": "system", "content": "s"}, {"role": "user", "content": sess.instruction}]
+      async def side_call(self, messages, max_turn_share=0.05):
+        return '{"deliverables": ["output/submission.zip"], "hard_constraints": "keep it short"}'
+    a = BarePaths()
+    st = stamp.Stamp(a)
+    await st.make_contract()
+    checks["contract: bare path strings are accepted, no crash"] = (
+        st.paths == [os.path.join(wd4, "output/submission.zip")]
+        and "keep it short" in stamp.checklist_text(st.contract))
+  checks["parse_json: a brace inside a string does not hide the object"] = (
+      stamp.parse_json('Plan: {"a": "}", "b": 1} done') == {"a": "}", "b": 1})
+  checks["parse_json: fenced JSON still parses"] = (
+      stamp.parse_json('```json\n{"verdict": "pass", "defects": []}\n```') == {"verdict": "pass", "defects": []})
   for k, v in checks.items():
     print(("PASS " if v else "FAIL ") + k)
   sys.exit(0 if all(checks.values()) else 1)
