@@ -16,18 +16,23 @@
 A licensed engineer does not stamp a package because the drafter says it is
 done. Stamp adds six layers (rules, anchor, contract, gate, persistence audit,
 cold review), each one switchable by an environment variable so its effect can
-be measured. The first two cost no model call; the gate is a script. The layers
-below are the checks a reviewing engineer would make:
+be measured. Rules, anchor and gate cost no model call (the gate is a script).
+The layers, numbered as in the writeup, are the checks a reviewing engineer would
+make; this file holds layers 2 to 5:
 
-1. Contract (STAMP_CONTRACT): before work starts, the model turns the task
+0. Rules (STAMP_PROMPT) and 1. Anchor (STAMP_ANCHOR) live in serve.py.
+2. Contract (STAMP_CONTRACT): before work starts, the model turns the task
    text into a checklist of deliverables (path, format) and requirements
    (hard constraints first). The checklist is pinned into the conversation.
-2. Gate (STAMP_GATE): when the agent says it is done, a deterministic script
+3. Gate (STAMP_GATE): when the agent says it is done, a deterministic script
    in the task container checks that every deliverable exists, is non-empty
    and opens in its format (zip, xlsx, docx, json, py, pdf, ifc, csv).
-3. Cold review (STAMP_REVIEW): a fresh conversation with bash and file reading
-   (told not to write; the prompt, not the code, enforces that) and no memory of the work re-derives the most consequential numbers and checks
-   each requirement. Its defects go back to the agent for one more pass.
+4. Persistence audit (STAMP_PERSIST): if over half the time is left, the agent
+   audits every checklist item with evidence and fixes failures (up to 2 rounds).
+5. Cold review (STAMP_REVIEW): a fresh conversation with bash and file reading
+   (told not to write; the prompt, not the code, enforces that) and no memory of
+   the work re-derives the most consequential numbers and checks each
+   requirement. Its defects go back to the agent for one more pass.
 
 Nothing here looks at a task's name or grader; every check works from the
 task text and the files the agent wrote.
