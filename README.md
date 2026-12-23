@@ -27,7 +27,7 @@ Free models, one run per task and arm, so read these as indications.
 
 The Gemini 3 Flash gain is all delivery: in two of the three pairs the bare harness wrote its package outside the project folder. Per-run figures are in [`docs/gemini-3-flash-runs.csv`](docs/gemini-3-flash-runs.csv). The example package was removed so that no dev-task content is redistributed.
 
-Known limits of this commit, found in the run logs and kept here because `artifacts/` were made by this code:
+Known limits of this commit, found in the run logs and kept here because `artifacts/` were made by earlier code (see the writeup's reproducibility section):
 
 - The gate can ask for files that belong inside `submission.zip` as loose files beside it. 63 of its 64 missing-file findings over 32 Flash-Lite runs were of this kind.
 - The cold review runs on the same model as the agent and is not an independent check.
