@@ -25,7 +25,7 @@ Free models, one run per task and arm, so read these as indications.
 | Stamp vs the bare reference harness, 6 paired tasks, 3.5-flash-lite | 0.096 vs 0.069 (1.6x the cost) |
 | Stamp on 3.5-flash-lite vs 3.1-flash-lite, 15 paired tasks | 0.095 vs 0.027 |
 
-The Gemini 3 Flash gain is all delivery: in two of the three pairs the bare harness wrote its package outside the project folder. Per-run figures are in [`docs/gemini-3-flash-runs.csv`](docs/gemini-3-flash-runs.csv), and one package is in [`docs/example-gemini-3-flash-cooling-water/`](docs/example-gemini-3-flash-cooling-water/).
+The Gemini 3 Flash gain is all delivery: in two of the three pairs the bare harness wrote its package outside the project folder. Per-run figures are in [`docs/gemini-3-flash-runs.csv`](docs/gemini-3-flash-runs.csv). The example package was removed so that no dev-task content is redistributed.
 
 Known limits of this commit, found in the run logs and kept here because `artifacts/` were made by this code:
 
@@ -41,7 +41,7 @@ Known limits of this commit, found in the run logs and kept here because `artifa
 | `stamp.py` | Contract, gate and cold review. |
 | `taskbridge.py` | Google's serve-protocol implementation, unchanged. |
 | `artifacts/` | Outputs of the dev-set runs behind the numbers (17 of 29 tasks). |
-| `docs/` | Figures, per-run figures for Gemini 3 Flash, one example package. |
+| `docs/` | Figures and per-run figures for Gemini 3 Flash. |
 | `submission.yaml` | Entry declaration (`model_api`). |
 | `tests/mock_run.py` | Offline end-to-end test of the Stamp control flow, with a scripted model and a local folder (no Docker, no key). |
 

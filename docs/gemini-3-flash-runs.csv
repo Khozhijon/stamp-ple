@@ -1,8 +1,9 @@
-task,arm,score,valid,hard_pass_rate,cost_at_neon_prices_usd,minutes
-cooling-water-flush-plan,bare,0.000,0.0,None,3.59,8
-cooling-water-flush-plan,stamp,0.128,1.0,0.0,8.44,18
-division-26-specifications,bare,0.147,1,0.0,3.04,7
-division-26-specifications,stamp,0.138,1,0.0,10.08,19
-heat-rejection-life-cycle-cost,bare,0.150,1.0,0.0,7.36,18
-seismic-diaphragm-shear,bare,0.000,0.0,None,2.40,26
-seismic-diaphragm-shear,stamp,0.129,1.0,0.0,7.66,18
+task,arm,score,valid,hard_pass_rate,cost_at_neon_prices_usd,minutes,note
+cooling-water-flush-plan,bare,0.000,0,,3.59,8,nothing delivered (ERR_NO_SUBMISSION)
+cooling-water-flush-plan,stamp,0.128,1,0.0,8.44,18,
+division-26-specifications,bare,0.147,1,0.0,3.04,7,
+division-26-specifications,stamp,0.138,1,0.0,10.08,19,
+heat-rejection-life-cycle-cost,bare,0.150,1,0.0,7.36,18,
+seismic-diaphragm-shear,bare,0.000,0,,2.40,26,nothing delivered (ERR_NO_SUBMISSION)
+seismic-diaphragm-shear,stamp,0.129,1,0.0,7.66,18,
+heat-rejection-life-cycle-cost,stamp,,,,,,not run
